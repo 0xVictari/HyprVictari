@@ -92,5 +92,9 @@ unset f
 
 # --- Prompt y extras ---
 (( $+commands[zoxide] )) && eval "$(zoxide init zsh)"
+# fzf: Ctrl+R historial, Ctrl+T archivos, Alt+C cd, **<Tab> completion (--zsh pide fzf >= 0.48).
+# Solo con TTY: sin terminal (zsh -i -c de check.sh) su script tira "can't change option: zle"
+(( $+commands[fzf] )) && [[ -n $TTY ]] && source <(fzf --zsh 2>/dev/null)
 (( $+commands[oh-my-posh] )) && eval "$(oh-my-posh init zsh --config ~/.config/oh-my-posh/config.toml)"
-(( $+commands[fastfetch] )) && fastfetch
+# fastfetch no en la terminal integrada de Zed (exporta ZED_TERM)
+(( $+commands[fastfetch] )) && [[ -z $ZED_TERM ]] && fastfetch
