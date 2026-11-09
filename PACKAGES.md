@@ -105,6 +105,7 @@ Sale de los configs; comparado con el Desktop el 2026-11-08. Lo instala `install
 | `cinnamon xorg-server xorg-xauth nemo xed xreader xviewer`, `nemo-fileroller` (AUR) | sesión de respaldo, Nemo y Xapps (módulo `--cinnamon`) |
 | `ghostty` | terminal de Cinnamon (`ghostty/`; default de Cinnamon por override de gschema) |
 | `discord element-desktop obsidian qbittorrent` (y el resto de `--apps`) | apps de usuario |
+| `inlyne-bin` (AUR) | visor rápido de Markdown, predeterminado para `.md` (Obsidian queda para las notas) |
 | `cachyos-gaming-meta openmw`, `melonds-bin nugget-doom` (AUR) | módulo `--gaming`; el modo gaming detecta melonds, nugget y openmw por nombre de proceso |
 | GZDoom 4.10.0 portable (tarball oficial, no paquete) | solo doom-infinite, en `~/doomwads` (ver `install/README.md`) |
 
