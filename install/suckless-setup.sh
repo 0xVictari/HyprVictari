@@ -10,7 +10,7 @@
 #   ./install/suckless-setup.sh --deps      # paquetes de build y de la sesión
 #   ./install/suckless-setup.sh --fonts     # GoMono Nerd Font
 #   ./install/suckless-setup.sh --build     # submódulos + build/install de dwm y slstatus
-#   ./install/suckless-setup.sh --system    # sesión dwm en el login + wrapper de brillo
+#   ./install/suckless-setup.sh --system    # sesión dwm en el login, wrapper de brillo, terminal por defecto
 #   ./install/suckless-setup.sh --dotfiles  # stow dwm sxhkd clipboard ohmyposh zsh
 #   ./install/suckless-setup.sh --all       # todo, en ese orden
 #
@@ -184,6 +184,32 @@ BRIGHT
         warn "La regla de sudoers no validó; no se instaló."
     fi
     rm -f "$tmp"
+
+    set_default_terminal
+}
+
+# Terminal por defecto de Cinnamon, que también usa Nemo ("Abrir en terminal")
+# bajo dwm: install/term-launch (kitty; ghostty solo en la sesión Cinnamon si
+# está instalado). Va enlazado a /usr/local/bin porque el PATH de la sesión no
+# tiene ~/.local/bin. Se fija en dconf del usuario y no con un override de
+# gschema: Mint trae sus propios overrides y un valor en dconf les gana.
+set_default_terminal() {
+    sudo ln -sfn "$REPO/install/term-launch" /usr/local/bin/term-launch
+    log "Terminal: /usr/local/bin/term-launch -> $REPO/install/term-launch"
+
+    local schema=org.cinnamon.desktop.default-applications.terminal prev
+    if ! gsettings list-keys "$schema" >/dev/null 2>&1; then
+        log "  No está el schema de Cinnamon (sin Nemo): no hay terminal por defecto que fijar."
+        return 0
+    fi
+    prev="$(gsettings get "$schema" exec 2>/dev/null || true)"
+    [[ "$prev" == "'term-launch'" ]] && return 0
+    if gsettings set "$schema" exec term-launch && gsettings set "$schema" exec-arg -e; then
+        log "  Terminal por defecto de Cinnamon/Nemo: $prev -> 'term-launch'."
+    else
+        warn "No se pudo escribir en dconf (¿sin sesión gráfica?). Desde la sesión:"
+        warn "  gsettings set $schema exec term-launch && gsettings set $schema exec-arg -e"
+    fi
 }
 
 # picom trae /etc/xdg/autostart/picom.desktop sin limitar el escritorio, así que
@@ -243,7 +269,8 @@ Uso: $0 [--deps|--fonts|--build|--system|--dotfiles|--all]
   --deps       Paquetes de build y de la sesión (apt o pacman/paru).
   --fonts      GoMono Nerd Font (pacman en Arch; release de nerd-fonts en Debian).
   --build      Submódulos + build-victariwm.sh/build-slstatus.sh --install.
-  --system     /usr/share/xsessions/dwm.desktop + brightness-control y su regla sudo.
+  --system     /usr/share/xsessions/dwm.desktop, brightness-control y su regla sudo,
+               term-launch como terminal por defecto (Nemo).
   --dotfiles   stow de: $STOW_PKGS (saltea paquetes con conflictos).
   --all        deps -> fonts -> build -> system -> dotfiles.
 
