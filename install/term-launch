@@ -1,0 +1,16 @@
+#!/bin/sh
+# Terminal de la sesión actual: ghostty en Cinnamon (si está instalado), kitty
+# en todo lo demás (Hyprland; dwm, que no define XDG_CURRENT_DESKTOP).
+# Es la terminal por defecto de Cinnamon (override de gschema que pone
+# cachyos-post-install.sh --cinnamon), así que la usan Ctrl+Alt+T y "Abrir en
+# terminal" de Nemo, también desde Hyprland. Se enlaza a /usr/local/bin porque
+# ~/.local/bin no está en el PATH de la sesión gráfica.
+# Hereda el directorio de quien la lanza (Nemo pone la carpeta abierta).
+case "${XDG_CURRENT_DESKTOP:-}" in
+    *Cinnamon*)
+        command -v ghostty >/dev/null 2>&1 && exec ghostty "$@"
+        ;;
+esac
+# Cinnamon pasa "-e cmd" (exec-arg); kitty toma el comando sin -e
+[ "${1:-}" = "-e" ] && shift
+exec kitty "$@"

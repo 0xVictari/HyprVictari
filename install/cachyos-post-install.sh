@@ -261,18 +261,22 @@ module_cinnamon() {
 }
 
 # Terminal por defecto de Cinnamon (Ctrl+Alt+T, "Abrir en terminal" de Nemo):
-# ghostty. Va como default del sistema (override de gschema); un valor que el
-# usuario ya haya elegido en dconf manda sobre esto.
+# install/term-launch, que abre kitty en Hyprland y ghostty en Cinnamon. Se
+# enlaza a /usr/local/bin (el PATH de la sesión no tiene ~/.local/bin); si el
+# repo todavía no está clonado, el link queda colgando hasta --dotfiles. Va como
+# default del sistema (override de gschema); un valor que el usuario ya haya
+# elegido en dconf manda sobre esto.
 set_cinnamon_terminal() {
+    ln -sfn "$REAL_HOME/HyprVictari/install/term-launch" /usr/local/bin/term-launch
     local dir=/usr/share/glib-2.0/schemas
     local file="$dir/90_hyprvictari.gschema.override"
     local want="[org.cinnamon.desktop.default-applications.terminal]
-exec='ghostty'
+exec='term-launch'
 exec-arg='-e'"
     [[ -f "$file" && "$(<"$file")" == "$want" ]] && return
     printf '%s\n' "$want" > "$file"
     glib-compile-schemas "$dir"
-    log "Cinnamon: terminal por defecto -> ghostty."
+    log "Cinnamon: terminal por defecto -> term-launch (kitty en Hyprland, ghostty en Cinnamon)."
 }
 
 # =============================================================================

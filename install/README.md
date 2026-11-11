@@ -39,7 +39,7 @@ O módulo por módulo (`--core` primero): `--core`, `--cinnamon`, `--hyprland`, 
 | Módulo | Qué hace |
 |---|---|
 | `--core` | paru (repos de CachyOS o AUR), pipewire, polkit-gnome, gnome-keyring, bluetooth (bluez + blueman, servicio habilitado) y ly (`ly@tty2`, animación matrix). Deshabilita SDDM o cualquier otro DM. |
-| `--cinnamon` | Cinnamon sobre Xorg, Nemo y Xapps (xed, xreader, xviewer), como sesión de respaldo. Instala ghostty y lo deja como terminal por defecto de Cinnamon (override de gschema: Ctrl+Alt+T y "Abrir en terminal" de Nemo, también desde Hyprland). |
+| `--cinnamon` | Cinnamon sobre Xorg, Nemo y Xapps (xed, xreader, xviewer), como sesión de respaldo. Instala ghostty y deja `install/term-launch` (enlazado a `/usr/local/bin`) como terminal por defecto de Cinnamon (override de gschema: Ctrl+Alt+T y "Abrir en terminal" de Nemo, también desde Hyprland). El wrapper abre kitty en Hyprland y ghostty en Cinnamon. |
 | `--hyprland` | Todo lo que usan `hypr/`, `waybar/` y `wofi/`, incluidos cava, playerctl y libnotify. Waybar es `waybar-git` (AUR): si está el `waybar` de los repos, lo saca antes. |
 | `--apps` | Apps de usuario (incluidas discord, element, obsidian y qbittorrent), theming, zsh y oh-my-posh. |
 | `--dotfiles` | Clona o actualiza el repo y respalda lo que choque en `~/.dotfiles-backup-<fecha>/`. Crea `~/.config/zsh` y `~/.config/kitty` como carpetas reales, hace stow de `zsh ohmyposh hyprland waybar wofi dunst kitty ghostty zed fastfetch`, clona Zap en `~/.local/share/zap` y pone zsh como shell. |
@@ -55,7 +55,7 @@ Las listas de paquetes están al principio del script; `PACKAGES.md` las documen
 - Servicios opcionales: ufw, power-profiles-daemon y syncthing (el script imprime los comandos).
 - Llave SSH para pushear: el clon es por HTTPS, pero el push ya apunta a `git@github.com`.
 - **No** stowear `mise` en el Desktop: el entorno de desarrollo es solo de la laptop.
-- Si en dconf ya había otra terminal elegida para Cinnamon, manda sobre el default del script: `gsettings set org.cinnamon.desktop.default-applications.terminal exec ghostty` y `... exec-arg -e`.
+- Si en dconf ya había otra terminal elegida para Cinnamon, manda sobre el default del script: `gsettings reset org.cinnamon.desktop.default-applications.terminal exec` (o `... set ... exec term-launch`) y `... exec-arg -e`.
 
 ### doom-infinite
 

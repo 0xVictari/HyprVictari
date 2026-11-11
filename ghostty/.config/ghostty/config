@@ -14,6 +14,9 @@ clipboard-read = allow
 clipboard-write = allow
 
 window-inherit-working-directory = true
+# Lanzado desde un launcher (Nemo "Open in Terminal") el default es `home`
+# e ignora el directorio en el que lo abren
+working-directory = inherit
 # Cinnamon es flotante: barra de título del sistema
 window-decoration = auto
 window-padding-x = 25
