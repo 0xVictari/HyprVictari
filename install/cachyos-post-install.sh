@@ -75,7 +75,7 @@ power-profiles-daemon ufw \
 stow"
 # Ojo: el "zap-git" del AUR NO es Zap (zsh), es issmirnov/zap (atajos web).
 # Zap se clona en el módulo --dotfiles.
-APPS_AUR="brave-bin oh-my-posh-bin \
+APPS_AUR="brave-bin oh-my-posh-bin inlyne-bin \
 qogir-gtk-theme qogir-icon-theme qogir-cursor-theme \
 chicago95-theme"
 
@@ -103,6 +103,18 @@ ZAP_BRANCH="release-v1"
 
 # Paquetes de CachyOS que traen su propia config de Hyprland y chocan con stow
 CACHYOS_HYPR_SETTINGS="cachyos-hyprland-settings"
+
+# Apps predeterminadas: texto para mirar rápido en xed (no Zed ni el navegador),
+# Markdown en inlyne (Obsidian queda en "Abrir con"). ~/.config/mimeapps.list no
+# va con stow: las apps lo reescriben y el symlink se pierde.
+XED_MIMETYPES="text/plain text/css text/turtle text/yaml \
+text/x-c++hdr text/x-c++src text/x-chdr text/x-csrc text/x-csharp text/x-diff \
+text/x-dsrc text/x-fortran text/x-java text/x-makefile text/x-pascal text/x-perl \
+text/x-python text/x-python3 text/x-sql text/x-vb \
+application/json application/javascript application/xml application/x-shellscript \
+application/x-zerosize application/x-m4 application/x-php application/x-ruby \
+application/x-httpd-php3 application/x-httpd-php4 application/x-httpd-php5"
+INLYNE_MIMETYPES="text/markdown"
 
 # =============================================================================
 # HELPERS
@@ -249,18 +261,22 @@ module_cinnamon() {
 }
 
 # Terminal por defecto de Cinnamon (Ctrl+Alt+T, "Abrir en terminal" de Nemo):
-# ghostty. Va como default del sistema (override de gschema); un valor que el
-# usuario ya haya elegido en dconf manda sobre esto.
+# install/term-launch, que abre kitty en Hyprland y ghostty en Cinnamon. Se
+# enlaza a /usr/local/bin (el PATH de la sesión no tiene ~/.local/bin); si el
+# repo todavía no está clonado, el link queda colgando hasta --dotfiles. Va como
+# default del sistema (override de gschema); un valor que el usuario ya haya
+# elegido en dconf manda sobre esto.
 set_cinnamon_terminal() {
+    ln -sfn "$REAL_HOME/HyprVictari/install/term-launch" /usr/local/bin/term-launch
     local dir=/usr/share/glib-2.0/schemas
     local file="$dir/90_hyprvictari.gschema.override"
     local want="[org.cinnamon.desktop.default-applications.terminal]
-exec='ghostty'
+exec='term-launch'
 exec-arg='-e'"
     [[ -f "$file" && "$(<"$file")" == "$want" ]] && return
     printf '%s\n' "$want" > "$file"
     glib-compile-schemas "$dir"
-    log "Cinnamon: terminal por defecto -> ghostty."
+    log "Cinnamon: terminal por defecto -> term-launch (kitty en Hyprland, ghostty en Cinnamon)."
 }
 
 # =============================================================================
@@ -412,6 +428,25 @@ install_zap() {
     log "Zap clonado en ~/.local/share/zap (los plugins se bajan al abrir zsh)."
 }
 
+# set_default_app <archivo.desktop> <tipos...>: solo si la app está instalada
+set_default_app() {
+    local app=$1; shift
+    if [[ ! -f /usr/share/applications/$app ]]; then
+        warn "$app no está instalada: sus tipos quedan como estaban."
+        return 0
+    fi
+    as_user xdg-mime default "$app" "$@"
+    log "Predeterminada: $app ($# tipos)"
+}
+
+set_default_apps() {
+    command -v xdg-mime >/dev/null || { warn "falta xdg-mime (xdg-utils): no se fijan apps predeterminadas."; return 0; }
+    # shellcheck disable=SC2086  # listas separadas por espacios
+    set_default_app org.x.editor.desktop $XED_MIMETYPES
+    # shellcheck disable=SC2086
+    set_default_app inlyne.desktop $INLYNE_MIMETYPES
+}
+
 module_dotfiles() {
     log "=================== DOTFILES ==================="
     confirm "Clonar HyprVictari y aplicar stow ($DOTFILES_STOW)?" || return 0
@@ -444,6 +479,7 @@ module_dotfiles() {
     log "Stow aplicado: $DOTFILES_STOW"
 
     install_zap
+    set_default_apps
 
     local zsh_path
     zsh_path="$(command -v zsh || true)"
