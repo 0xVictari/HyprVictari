@@ -76,6 +76,11 @@ hl.config({
     misc = {
         vrr = 0,
     },
+    -- Sin HDR automatico en fullscreen: con el default (1) un video de Brave pasa
+    -- el monitor a wide gamut en 8 bits y Hyprland avisa "not in 10-bit mode".
+    render = {
+        cm_auto_hdr = 0,
+    },
 })
 
 -- ==============================
