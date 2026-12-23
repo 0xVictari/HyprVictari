@@ -1,0 +1,11 @@
+[Unit]
+Description=Verificacion semanal del backup
+
+[Timer]
+OnCalendar=weekly
+# Si el equipo estaba apagado, corre al iniciar sesion
+Persistent=true
+RandomizedDelaySec=30min
+
+[Install]
+WantedBy=timers.target

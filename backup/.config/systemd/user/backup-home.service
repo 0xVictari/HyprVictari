@@ -1,0 +1,8 @@
+[Unit]
+Description=Backup del home con restic
+
+[Service]
+Type=oneshot
+ExecStart=%h/.local/bin/backup-home.sh run
+Nice=19
+IOSchedulingClass=idle

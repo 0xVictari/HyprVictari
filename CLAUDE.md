@@ -89,6 +89,7 @@ dwm/.dwm/monitor-setup.sh   # Detects internal (eDP*/LVDS*) + external outputs, 
 dwm/.dwm/slstatus-*.sh      # wifi (interface from /proc/net/wireless) and CPU temp (x86_pkg_temp, else hwmon coretemp/k10temp/zenpower) for slstatus
 sxhkd/.config/sxhkd/sxhkdrc # X11 app keybindings
 clipboard/                  # clip-normalize script + systemd user unit (laptop only, X11)
+backup/                     # restic backup script + daily/weekly systemd user timers (desktop only)
 install/                    # CachyOS installer checklist (README.md) + cachyos-post-install.sh (run with sudo: --core/--cinnamon/--hyprland/--apps/--dotfiles; --gaming is separate, not in --all)
                             # --dotfiles also sets default apps with xdg-mime (XED_MIMETYPES: quick text viewing in xed, not Zed/browser; Markdown in inlyne, Obsidian stays in "Open with"); mimeapps.list is never stowed (apps rewrite it)
                             # + suckless-setup.sh (run as user, Debian or Arch family: --deps/--fonts/--build/--system/--dotfiles). Package lists live in the scripts; PACKAGES.md mirrors them. Artix scripts are in git history.
@@ -155,6 +156,15 @@ Zed on X11 only offers `UTF8_STRING` / `text/plain;charset=utf-8`; the Citrix Wo
 - `clipboard/.config/systemd/user/clip-normalize.service`: `Restart=on-failure`, `DISPLAY=:0`. It is `WantedBy=graphical-session.target`, but **dwm never activates that target**, so `dwm/.dwm/autostart.sh` runs `systemctl --user start clip-normalize`. The service exits when the X session ends (XIO error) — expected.
 - Install on a fresh machine: `stow clipboard && systemctl --user daemon-reload && systemctl --user enable clip-normalize`. Not needed on the Hyprland desktop (Wayland).
 - Diagnose: `xclip -selection clipboard -t TARGETS -o` right after copying in Zed should show `STRING` once normalized; `journalctl --user -u clip-normalize`.
+
+## Backup (desktop only)
+
+`backup/.local/bin/backup-home.sh` (`init|run|check|restore-test|status|accept-drop`) copies the home folders listed in `INCLUDE` plus `/mnt/workspace/Downloads/share` with restic to `/mnt/backup` (LUKS, opened from crypttab). Rules to keep when editing it:
+
+- Never print or log file names (restic's output is discarded; only counts and codes), and don't list the folders in `PRIVATE`.
+- `forget --prune` only runs after a complete copy. It is skipped when a disk is missing or has another UUID, `share/Archivo` is empty or dropped more than 20%, some file was unreadable, or the last `restic check` failed.
+- The password is in `~/.config/restic/password` (outside the repo; never print it). State is in `~/.local/state/backup-home`, which `check.sh` (section "Seguridad") reads.
+- New machine or disk: update the UUIDs in the script, `stow backup`, `backup-home.sh init`, then enable `backup-home.timer` and `backup-check.timer`.
 
 ## Key Conventions
 

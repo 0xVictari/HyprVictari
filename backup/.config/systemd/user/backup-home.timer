@@ -1,0 +1,11 @@
+[Unit]
+Description=Backup del home con restic
+
+[Timer]
+OnCalendar=daily
+# Si el equipo estaba apagado, corre al iniciar sesion
+Persistent=true
+RandomizedDelaySec=10min
+
+[Install]
+WantedBy=timers.target

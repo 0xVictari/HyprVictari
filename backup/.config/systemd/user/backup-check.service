@@ -1,0 +1,8 @@
+[Unit]
+Description=Verificacion semanal del backup
+
+[Service]
+Type=oneshot
+ExecStart=%h/.local/bin/backup-home.sh check
+Nice=19
+IOSchedulingClass=idle

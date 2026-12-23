@@ -9,6 +9,7 @@
 # hyprpaper 0.8), opciones que una version borro (hyprlock 0.9), CSS que GTK
 # rechaza, scripts renombrados que un bind sigue llamando. Sin --quick levanta
 # una Waybar por theme (se ve una segunda barra ~4 s c/u) y un hypridle de prueba.
+# La seccion Seguridad avisa si se afloja lo endurecido (ufw, SSH solo con clave).
 # Sale con 1 si algo falla.
 
 cd "$(dirname "$(readlink -f "$0")")" || exit 1
@@ -267,6 +268,84 @@ if command -v oh-my-posh >/dev/null; then
         --config ohmyposh/.config/oh-my-posh/config.toml --shell zsh --plain 2>&1)
     if [[ $? -eq 0 && -n $out ]]; then ok "oh-my-posh renderiza config.toml"
     else fail "oh-my-posh no renderiza config.toml"; detail <<<"$out"; fi
+fi
+
+# ---------------------------------------------------------------------------
+section "Seguridad"
+# Todo sin root. Informes a fondo (lynis, rkhunter, pacman -Qkk): a mano, con sudo.
+if command -v ufw >/dev/null; then
+    if systemctl is-active --quiet ufw && grep -qs '^ENABLED=yes' /etc/ufw/ufw.conf; then
+        ok "ufw activo"
+    else
+        fail "ufw apagado (sudo ufw enable)"
+    fi
+    # "### tuple ### allow PROTO PUERTO DESTINO PUERTO_ORIGEN ORIGEN in"
+    if [[ -r /etc/ufw/user.rules && -r /etc/ufw/user6.rules ]]; then
+        out=$(awk '/^### tuple ###/ && $4 ~ /^(allow|limit)/ && ($9 == "0.0.0.0/0" || $9 == "::/0") && / in/ {print $6 "/" $5 " desde " $9}' \
+            /etc/ufw/user.rules /etc/ufw/user6.rules)
+        if [[ -z $out ]]; then ok "ufw: ningun puerto abierto a cualquier origen"
+        else warn "ufw: puertos abiertos a cualquier origen:"; detail <<<"$out"; fi
+    else
+        skip "reglas de ufw no legibles sin root"
+    fi
+else
+    warn "ufw no instalado"
+fi
+
+if systemctl is-active --quiet sshd; then
+    # Se le pregunta al sshd que esta corriendo (sshd -T necesita root, y los
+    # archivos no dicen si se recargo)
+    out=$(LC_ALL=C timeout 10 ssh -F /dev/null -v -o BatchMode=yes -o PreferredAuthentications=none \
+        -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null "$USER@127.0.0.1" true 2>&1 |
+        sed -nE 's/.*Authentications that can continue: ([a-z,-]+).*/\1/p' | head -n1)
+    case $out in
+        "")                                 warn "no pude consultar que autenticacion acepta sshd" ;;
+        *password*|*keyboard-interactive*)  fail "sshd acepta contrasenas ($out): revisar /etc/ssh/sshd_config.d/" ;;
+        *)                                  ok "sshd solo acepta: $out" ;;
+    esac
+else
+    skip "sshd no esta corriendo"
+fi
+
+# Claves autorizadas contra las de la primera corrida (fuera del repo)
+keys_ref=${XDG_STATE_HOME:-$HOME/.local/state}/dotfiles-check/authorized_keys
+keys=
+[[ -s ~/.ssh/authorized_keys ]] && keys=$(ssh-keygen -lf ~/.ssh/authorized_keys 2>/dev/null | sort)
+if [[ ! -f $keys_ref ]]; then
+    mkdir -p "${keys_ref%/*}" && printf '%s\n' "$keys" >"$keys_ref"
+    warn "authorized_keys: guardo las claves actuales como referencia, revisar que sean tuyas:"
+    detail <<<"${keys:-(ninguna)}"
+elif out=$(diff "$keys_ref" <(printf '%s\n' "$keys")); then
+    ok "authorized_keys sin cambios"
+else
+    fail "authorized_keys cambio (< antes, > ahora). Si fuiste vos: rm $keys_ref"
+    grep '^[<>]' <<<"$out" | detail
+fi
+
+if command -v arch-audit >/dev/null; then
+    if out=$(timeout 15 arch-audit -C never -f '%s|%n|%v' 2>/dev/null); then
+        out=$(grep -E '^(High|Critical)' <<<"$out" | awk -F'|' '{print $2 " (" $1 ")" ($3 ? ": corregido en " $3 : ": sin parche todavia")}')
+        if [[ -z $out ]]; then ok "arch-audit: nada de riesgo alto"
+        else warn "arch-audit: paquetes con fallas de riesgo alto:"; detail <<<"$out"; fi
+    else
+        skip "arch-audit fallo (sin red?)"
+    fi
+else
+    skip "arch-audit no instalado (sudo pacman -S arch-audit)"
+fi
+
+# Backup (paquete stow backup/): solo donde esta activado
+if systemctl --user is-enabled --quiet backup-home.timer 2>/dev/null; then
+    bk=${XDG_STATE_HOME:-$HOME/.local/state}/backup-home
+    last=$(cat "$bk/last-ok" 2>/dev/null); last=${last:-0}
+    if (( $(date +%s) - last > 3 * 86400 )); then fail "backup: ninguna copia en los ultimos 3 dias (backup-home.sh status)"
+    else ok "backup: ultima copia $(date -d "@$last" '+%F %H:%M')"; fi
+    if grep -qsE ' (ERROR|ATENCION|PARCIAL):' "$bk/last-result"; then warn "backup:"; detail <"$bk/last-result"; fi
+    [[ -e $bk/check-failed ]] && fail "backup: la ultima verificacion de integridad fallo (backup-home.sh check)"
+    last=$(cat "$bk/last-check" 2>/dev/null); last=${last:-0}
+    (( $(date +%s) - last > 14 * 86400 )) && warn "backup: sin verificar integridad hace mas de 14 dias (backup-home.sh check)"
+else
+    skip "backup no activado"
 fi
 
 # ---------------------------------------------------------------------------
