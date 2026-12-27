@@ -97,6 +97,7 @@ hl.window_rule({ match = { class = "^steam$" },                force_rgbx = true
 -- hl.window_rule({ match = { class = "^steam_app.*" },           immediate = true })
 hl.window_rule({ match = { class = "^steam$", title = "^notificationtoasts" }, no_initial_focus = true })
 hl.window_rule({ match = { class = "^dev.zed.Zed$" },         workspace = "4 silent" })
+hl.window_rule({ match = { class = "^HardStuck.x86_64$" },    workspace = "9 silent" })
 -- hl.window_rule({ match = { class = "^gunz.exe$" }, fullscreen = true })
 -- ====================
 ---- LAYOUTS      ----
