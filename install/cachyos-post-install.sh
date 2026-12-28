@@ -48,7 +48,7 @@ CINNAMON_AUR="nemo-fileroller"
 HYPRLAND_PACKAGES="hyprland hypridle hyprlock hyprpaper hyprsunset \
 xdg-desktop-portal-hyprland xdg-desktop-portal-gtk \
 qt5-wayland qt6-wayland \
-wofi dunst \
+wofi dunst luciole \
 cava playerctl libnotify \
 kitty \
 grim slurp wl-clipboard flameshot imagemagick \
@@ -115,6 +115,14 @@ application/json application/javascript application/xml application/x-shellscrip
 application/x-zerosize application/x-m4 application/x-php application/x-ruby \
 application/x-httpd-php3 application/x-httpd-php4 application/x-httpd-php5"
 INLYNE_MIMETYPES="text/markdown"
+# Comprimidos en file-roller fuera de Hyprland: sin esto quedan en luciole, que es
+# solo Wayland. En Hyprland manda hyprland-mimeapps.list (theme-switch.sh).
+ARCHIVE_MIMETYPES="application/zip application/x-tar application/x-7z-compressed \
+application/vnd.rar application/x-rar application/x-rar-compressed \
+application/x-compressed-tar application/x-bzip2-compressed-tar \
+application/x-bzip-compressed-tar application/x-xz-compressed-tar \
+application/x-zstd-compressed-tar application/gzip application/x-bzip2 \
+application/x-xz application/zstd"
 
 # =============================================================================
 # HELPERS
@@ -445,6 +453,9 @@ set_default_apps() {
     set_default_app org.x.editor.desktop $XED_MIMETYPES
     # shellcheck disable=SC2086
     set_default_app inlyne.desktop $INLYNE_MIMETYPES
+    set_default_app nemo.desktop inode/directory
+    # shellcheck disable=SC2086
+    set_default_app org.gnome.FileRoller.desktop $ARCHIVE_MIMETYPES
 }
 
 module_dotfiles() {
@@ -467,7 +478,8 @@ module_dotfiles() {
     # en un symlink al repo (lo que escribieran otras herramientas iría al repo).
     # kitty: theme-switch.sh deja ahí current-theme.conf y, si la carpeta
     # apunta al repo, no la toca (kitty no cambiaría de theme nunca).
-    as_user mkdir -p "$REAL_HOME/.config/zsh" "$REAL_HOME/.config/kitty"
+    as_user mkdir -p "$REAL_HOME/.config/zsh" "$REAL_HOME/.config/kitty" \
+        "$REAL_HOME/.local/share/dbus-1/services"
 
     local bdir="$REAL_HOME/.dotfiles-backup-$TS"
     dotfiles_backup_conflicts "$repo" "$bdir"

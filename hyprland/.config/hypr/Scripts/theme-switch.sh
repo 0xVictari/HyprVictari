@@ -3,7 +3,7 @@
 #   theme-switch.sh            menu en wofi
 #   theme-switch.sh <theme>    aplica themes/<theme>
 #   theme-switch.sh --init     al iniciar Hyprland: crea themes/current si falta,
-#                              aplica GTK/cursor/kitty y levanta waybar
+#                              aplica GTK/cursor/kitty/archivos y levanta waybar
 #
 # Un theme es una carpeta en ~/.config/hypr/themes/ con: hypr.lua, theme.sh,
 # waybar.jsonc, waybar.css, wofi.css, dunstrc, hyprlock.conf, kitty.conf (y
@@ -99,6 +99,24 @@ apply_kitty() {
     pkill -USR1 -x kitty   # kitty recarga la config
 }
 
+# Que abre las carpetas y los comprimidos: lista propia de Hyprland, que tiene
+# prioridad sobre mimeapps.list (esa queda para Cinnamon, donde luciole no anda).
+# El segundo de cada par es el respaldo si el primero no esta instalado.
+apply_files() {
+    local l=dev.noctalia.luciole.desktop n=nemo.desktop r=org.gnome.FileRoller.desktop dirs arcs m
+    if [[ ${FILE_MANAGER-} == luciole ]]; then dirs="$l;$n;"; arcs="$l;$r;"; else dirs="$n;$l;"; arcs="$r;$l;"; fi
+    {
+        echo "# Generado por theme-switch.sh: no editar"
+        echo "[Default Applications]"
+        echo "inode/directory=$dirs"
+        for m in zip x-tar x-7z-compressed vnd.rar x-rar x-rar-compressed x-compressed-tar \
+                 x-bzip2-compressed-tar x-bzip-compressed-tar x-xz-compressed-tar \
+                 x-zstd-compressed-tar gzip x-bzip2 x-xz zstd; do
+            echo "application/$m=$arcs"
+        done
+    } > ~/.config/hyprland-mimeapps.list
+}
+
 start_waybar() {
     killall -q waybar
     while pgrep -x waybar >/dev/null; do sleep 0.1; done
@@ -111,6 +129,7 @@ apply() {
     ln -sfn "$t" "$themes/current"
     apply_gtk "$t"
     apply_kitty "$t"
+    apply_files
     hyprctl reload >/dev/null   # relee hypr.lua del theme
     start_waybar
     killall -q dunst            # D-Bus lo relanza con el dunstrc nuevo
@@ -124,6 +143,7 @@ case ${1-} in
         [[ -n $current && -d $themes/$current ]] || { current=tokyonight; ln -sfn "$current" "$themes/current"; }
         apply_gtk "$current"
         apply_kitty "$current"
+        apply_files
         start_waybar
         ;;
     "")

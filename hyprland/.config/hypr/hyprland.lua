@@ -19,7 +19,7 @@ hl.monitor({
 ---- MY PROGRAMS ----
 -- =====================
 local terminal    = "kitty"
-local fileManager = "nemo"
+local fileManager = os.getenv("HOME") .. "/.config/hypr/Scripts/file-manager.sh" -- luciole o nemo, segun el theme
 local menu        = "wofi --show drun"
 local browser     = "brave"
 local editor      = "zeditor"

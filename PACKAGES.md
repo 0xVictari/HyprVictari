@@ -87,6 +87,7 @@ Sale de los configs; comparado con el Desktop el 2026-11-08. Lo instala `install
 | `polkit-gnome` | agente polkit (exec en `hyprland.lua`) |
 | `waybar-git` (AUR) | barra (`waybar/`); más estable que el `waybar` de los repos |
 | `wofi` | lanzador (`wofi/`, Waybar), ayuda de atajos (`Super+F1`), menú de apagado (`Super+Escape`, botón de Waybar) |
+| `luciole` | gestor de archivos en Hyprland (`Super+e`, carpetas, comprimidos) con el theme tokyonight; solo Wayland. Chicago95 y Cinnamon usan nemo (`FILE_MANAGER` en `theme.sh`, `hypr/Scripts/file-manager.sh`) |
 | `pavucontrol` | click en el módulo de audio de Waybar |
 | `pipewire pipewire-pulse wireplumber` | audio |
 | `brightnessctl` | brillo (bindings) |

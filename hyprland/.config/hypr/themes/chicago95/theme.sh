@@ -13,3 +13,5 @@ GTK4_DIR="gtk-4.0"
 # nombres X11 (left_ptr, hand2) y no los de Wayland (default, pointer, text).
 CURSOR_THEME="Chicago95 Standard Cursors Black"
 CURSOR_SIZE=24
+# nemo sigue el theme GTK; luciole no usa GTK y desentona
+FILE_MANAGER="nemo"

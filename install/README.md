@@ -40,7 +40,7 @@ O módulo por módulo (`--core` primero): `--core`, `--cinnamon`, `--hyprland`, 
 |---|---|
 | `--core` | paru (repos de CachyOS o AUR), pipewire, polkit-gnome, gnome-keyring, bluetooth (bluez + blueman, servicio habilitado) y ly (`ly@tty2`, animación matrix). Deshabilita SDDM o cualquier otro DM. |
 | `--cinnamon` | Cinnamon sobre Xorg, Nemo y Xapps (xed, xreader, xviewer), como sesión de respaldo. Instala ghostty y deja `install/term-launch` (enlazado a `/usr/local/bin`) como terminal por defecto de Cinnamon (override de gschema: Ctrl+Alt+T y "Abrir en terminal" de Nemo, también desde Hyprland). El wrapper abre kitty en Hyprland y ghostty en Cinnamon. |
-| `--hyprland` | Todo lo que usan `hypr/`, `waybar/` y `wofi/`, incluidos cava, playerctl y libnotify. Waybar es `waybar-git` (AUR): si está el `waybar` de los repos, lo saca antes. |
+| `--hyprland` | Todo lo que usan `hypr/`, `waybar/` y `wofi/`, incluidos cava, playerctl, libnotify y luciole (gestor de archivos). Waybar es `waybar-git` (AUR): si está el `waybar` de los repos, lo saca antes. |
 | `--apps` | Apps de usuario (incluidas discord, element, obsidian y qbittorrent), theming, zsh y oh-my-posh. |
 | `--dotfiles` | Clona o actualiza el repo y respalda lo que choque en `~/.dotfiles-backup-<fecha>/`. Crea `~/.config/zsh` y `~/.config/kitty` como carpetas reales, hace stow de `zsh ohmyposh hyprland waybar wofi dunst kitty ghostty zed fastfetch`, clona Zap en `~/.local/share/zap` y pone zsh como shell. |
 | `--gaming` | `cachyos-gaming-meta` (wine, proton, umu, libs de 32 bits; sin Steam), openmw, melonDS (`melonds-bin`), Nugget Doom y el GZDoom 4.10.0 portable para doom-infinite (ver abajo). |

@@ -14,3 +14,5 @@ GTK4_DIR=""
 # usa nwg-look; "Qogir-dark-cursors" no existe.
 CURSOR_THEME="Qogir-Dark"
 CURSOR_SIZE=24
+# Comando (luciole o nemo); ver Scripts/file-manager.sh
+FILE_MANAGER="luciole"
